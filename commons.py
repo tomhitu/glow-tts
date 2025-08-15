@@ -4,6 +4,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+import librosa
 from librosa.filters import mel as librosa_mel_fn
 from audio_processing import dynamic_range_compression
 from audio_processing import dynamic_range_decompression
@@ -167,8 +168,10 @@ class TacotronSTFT(nn.Module):
     self.n_mel_channels = n_mel_channels
     self.sampling_rate = sampling_rate
     self.stft_fn = STFT(filter_length, hop_length, win_length)
-    mel_basis = librosa_mel_fn(
-        sampling_rate, filter_length, n_mel_channels, mel_fmin, mel_fmax)
+    # mel_basis = librosa_mel_fn(
+    #     sampling_rate, filter_length, n_mel_channels, mel_fmin, mel_fmax)
+    mel_basis = librosa.filters.mel(sr=sampling_rate, n_fft=filter_length, n_mels=n_mel_channels)
+
     mel_basis = torch.from_numpy(mel_basis).float()
     self.register_buffer('mel_basis', mel_basis)
 
